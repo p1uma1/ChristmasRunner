@@ -1,0 +1,18 @@
+{
+  "name": "run",
+  "version": "1.0.0",
+  "description": "",
+  "license": "ISC",
+  "author": "Nimsara Piumal",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
