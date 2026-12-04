@@ -1,32 +1,121 @@
+
+function checkCollisions() {
+    const activeObstacles = obstaclesCache.filter((obj) => obj.active === true);
+        activeObstacles.forEach(obj => {
+            const runnerBox = runnerHitbox.getBoundingClientRect();
+            const boundingbox = obj.obj.getBoundingClientRect();
+            if ((runnerBox.right >= boundingbox.left && runnerBox.left <= boundingbox.right) && runnerBox.bottom >=boundingbox.top) {
+                gameState.start = false;
+                runnerImg.classList.remove("run");
+                overlay.classList.remove("hidden")
+                clearTimeout(gameState.timeoutId);
+                runner.style.animationPlayState = 'paused';
+                activeObstacles.forEach(obs => {
+                    obs.obj.style.animationPlayState = 'paused';
+                })
+
+            }
+        })
+}
+
 const obstaclesContainer = document.getElementById("obstacles");
-console.log(obstaclesContainer)
+const runnerImg = document.getElementById("runner-img");
+const runner = document.getElementById("runner");
+const runnerHitbox = document.getElementById("runner-hitbox");
+
+const gameState = {
+    isJumping: false,
+    index:0,
+    timeoutId:null,
+    start:false,
+}
 
 const obstacles = [
     "assets/obstacles/box.webp",
-    "assets/obstacles/rock.webp"
+    "assets/obstacles/rock.webp",
+    "assets/obstacles/trunk.webp",
+    "assets/obstacles/small_rock.webp",
+    "assets/obstacles/barrel.webp"
 ]
 
-// document.addEventListener("keypress", (event) => {
-//     if (event.key.valueOf("space")) {
-//         //jump
-//     }
-// })
+runner.addEventListener("animationend", (event) => {
+    if (event.animationName === "jump") {
+        runner.classList.remove("jump");
+        runnerImg.classList.add("run");
+        gameState.isJumping = false;
+    }
+});
 
-let index = 0;
-function addObject(){ setTimeout(()=>{
-    index = Math.floor(Math.random() * obstacles.length);
-
+document.addEventListener("keydown", (event) => {
+    if (event.key == "w" && !gameState.isJumping) {
+        //jump
+        gameState.isJumping = true;
+        runner.classList.add("jump")
+        runnerImg.classList.remove("run")
+        console.log("w pressed")
+    }
+})
+const obstaclesCache = [];
+for (let i = 0; i < 6; i++) {
     const obstacle = document.createElement("img");
-    obstacle.src = obstacles[index];
-    obstacle.classList.add("obstacles-img");
+    obstacle.classList.add("inactive");
     obstaclesContainer.appendChild(obstacle);
-    addObject();
-},Math.max(1000,Math.random()*5000));
+    const cachedObject = {
+        obj: obstacle,
+        active: false,
+    }
+    obstaclesCache[i] = cachedObject;
+    obstacle.addEventListener("animationend", () => {
+        cachedObject.active = false;
+        obstacle.classList.add("inactive");
+        obstacle.classList.remove("obstacles-img");
+    });
 }
 
-addObject();
 
-// function animate() {
-//     requestAnimationFrame(animate);
-// }
-// animate();
+function addObject() {
+    if (gameState.start) {
+        gameState.timeoutId = setTimeout(() => {
+            gameState.index = Math.floor(Math.random() * obstacles.length);
+
+            const cachedObject = obstaclesCache.find((value) => {
+                return value.active === false;
+            });
+
+            const obstacle = cachedObject.obj;
+            cachedObject.active = true;
+
+            obstacle.src = obstacles[gameState.index];
+            // obstacle.clientLeft
+            obstacle.classList.add("obstacles-img");
+            obstacle.classList.remove("inactive");
+            addObject();
+
+        }, Math.max(1000, Math.random() * 5000));
+    }
+}
+
+
+
+
+const overlay = document.getElementById("overlay");
+
+overlay.addEventListener("click", () => {
+    gameState.start = true;
+    runnerImg.classList.add("run");
+    addObject();
+    overlay.classList.add("hidden")
+    animate();
+})
+
+// function start()
+
+
+
+function animate() {
+    if (gameState.start) {
+        checkCollisions();
+        requestAnimationFrame(animate);
+    }
+
+}

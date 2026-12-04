@@ -5,11 +5,16 @@
         <link rel="stylesheet" href="index.css">
     </head>
     <body>
+        <div class="overlay" id="overlay">
+            <p> Click to Start Playing!</p>
+            
+        </div>
         <div class="body-container">
             <div class="background">
                 <img src="assets/background.webp" class="background-img">
-                <div class="runner">
-                    <img src="assets/runner.png" class="runner-img">
+                <div class="runner" id="runner">
+                    <img src="assets/runner.png" id="runner-img" class="runner-img">
+                    <div id="runner-hitbox"></div>
                 </div>
                 <div class="obstacles" id="obstacles">
                     

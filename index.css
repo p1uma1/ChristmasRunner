@@ -5,6 +5,24 @@
       width: 100vw;
       height: 100vh;
   }
+  .overlay{
+    height: 100%;
+    width: 100%;
+    color: aliceblue;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: xx-large;
+    font-weight: 600;
+    position: absolute;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(60, 60, 60, 0.436);
+    backdrop-filter: blur(10px);
+  }
+  .overlay.hidden{
+    display: none;
+  }
 
   .body-container {
     height: 100%;
@@ -37,13 +55,23 @@
     left: 45%;
     overflow: hidden;
     bottom: 10%;
-    
-    
+    outline: 2px solid red;
   }
+
+  #runner-hitbox {
+    position: absolute;
+    width: 70%;
+    height: 75%;
+    bottom: 25%;
+    left: 15%;
+    outline: 2px solid lime;
+    pointer-events: none;
+}
   .runner-img{
     height: 100%;
     width: auto;
-    animation: run 0.5s steps(1) infinite;
+    
+    /* outline: 2px solid rgb(255, 255, 255); */
     /* transform: translateX(-55%); */
   }
   .obstacles{
@@ -56,11 +84,28 @@
     
   }
   .obstacles-img{
+
     position: absolute;
     left: 100%;
     bottom: 40%;
-    height: 50%;
+    height: 30%;
     animation: moveLeft 4s linear ;
+    outline: 2px solid red;
+    /* transform: translateX(-55%); */
+  }
+  
+  .inactive{
+    display: none;
+  }
+  .run{
+    animation: run 0.5s steps(1) infinite;
+    /* transform: translateX(-55%); */
+  }
+
+
+  .jump{
+        animation: jump 0.8s forwards ;
+    
     /* transform: translateX(-55%); */
   }
 
@@ -101,5 +146,20 @@
     
     to {
         transform: translateX(-110vw);
+    }
+}
+@keyframes jump {
+    0% {
+        transform: translateY(0);
+        animation-timing-function: ease-out;
+    }
+
+    50% {
+        transform: translateY(-50%);
+        animation-timing-function: ease-in;
+    }
+
+    100% {
+        transform: translateY(0);
     }
 }
