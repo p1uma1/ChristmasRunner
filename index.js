@@ -1,3 +1,12 @@
+const background = document.querySelector(".background");
+
+const observer = new ResizeObserver(entries => {
+    const width = entries[0].contentRect.width;
+
+    background.style.setProperty("--game-width", `${width}px`);
+});
+
+observer.observe(background);
 
 function checkCollisions() {
     const activeObstacles = obstaclesCache.filter((obj) => obj.active === true);
@@ -11,6 +20,7 @@ function checkCollisions() {
                 overlay.classList.remove("hidden")
                 clearTimeout(gameState.timeoutId);
                 runner.style.animationPlayState = 'paused';
+                wall.style.animationPlayState = 'paused';
                 activeObstacles.forEach(obs => {
                     obs.obj.style.animationPlayState = 'paused';
                 })
@@ -25,6 +35,7 @@ const obstaclesContainer = document.getElementById("obstacles");
 const runnerImg = document.getElementById("runner-img");
 const runner = document.getElementById("runner");
 const runnerHitbox = document.getElementById("runner-hitbox");
+const wall = document.getElementById("wall");
 
 const gameState = {
     isJumping: false,
@@ -40,11 +51,13 @@ function reset(){
     gameState.timeoutId = null;
     gameState.start = false;
     gameState.marks = 0;
-
+    wall.style.removeProperty("animation-play-state");
     obstaclesCache.forEach(obstacle=>{
         obstacle.active = false;
+        obstacle.obj.style.removeProperty("animation-play-state");
         obstacle.obj.classList.remove("obstacles-img");
             obstacle.obj.classList.add("inactive");
+            
     });
     
 
@@ -101,6 +114,9 @@ function addObject() {
             const cachedObject = obstaclesCache.find((value) => {
                 return value.active === false;
             });
+            if(!cachedObject){
+                console.warn("Obstacle pool exhausted!");
+            }
 
             const obstacle = cachedObject.obj;
             cachedObject.active = true;
@@ -122,7 +138,9 @@ const overlay = document.getElementById("overlay");
 
 overlay.addEventListener("click", () => {
     reset();
+    
     gameState.start = true;
+    wall.classList.add("scroll-ground")
     runnerImg.style.animationPlayState = "run";
     runnerImg.classList.add("run");
     addObject();
