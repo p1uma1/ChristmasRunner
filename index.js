@@ -1,3 +1,5 @@
+
+
 const background = document.querySelector(".background");
 
 const observer = new ResizeObserver(entries => {
@@ -10,25 +12,25 @@ observer.observe(background);
 
 function checkCollisions() {
     const activeObstacles = obstaclesCache.filter((obj) => obj.active === true);
-        activeObstacles.forEach(obj => {
-            const runnerBox = runnerHitbox.getBoundingClientRect();
-            const boundingbox = obj.obj.getBoundingClientRect();
-            const padding = runnerBox.width * 0.4;
-            if ((runnerBox.right - padding >= boundingbox.left && runnerBox.left + padding <= boundingbox.right) && runnerBox.bottom >=boundingbox.top) {
-                gameState.start = false;
-                runnerImg.classList.remove("run");
-                overlay.classList.remove("hidden")
-                clearTimeout(gameState.timeoutId);
-                runner.style.animationPlayState = 'paused';
-                wall.style.animationPlayState = 'paused';
-                activeObstacles.forEach(obs => {
-                    obs.obj.style.animationPlayState = 'paused';
-                })
-                overlay.innerText = "Game Over! Click to Try Again."
-                
+    activeObstacles.forEach(obj => {
+        const runnerBox = runnerHitbox.getBoundingClientRect();
+        const boundingbox = obj.obj.getBoundingClientRect();
+        const padding = runnerBox.width * 0.4;
+        if ((runnerBox.right - padding >= boundingbox.left && runnerBox.left + padding <= boundingbox.right) && runnerBox.bottom >= boundingbox.top) {
+            gameState.start = false;
+            runnerImg.classList.remove("run");
+            overlay.classList.remove("hidden")
+            clearTimeout(gameState.timeoutId);
+            runner.style.animationPlayState = 'paused';
+            wall.style.animationPlayState = 'paused';
+            activeObstacles.forEach(obs => {
+                obs.obj.style.animationPlayState = 'paused';
+            })
+            overlay.innerText = "Game Over! Click to Try Again."
 
-            }
-        })
+
+        }
+    })
 }
 
 const obstaclesContainer = document.getElementById("obstacles");
@@ -36,40 +38,41 @@ const runnerImg = document.getElementById("runner-img");
 const runner = document.getElementById("runner");
 const runnerHitbox = document.getElementById("runner-hitbox");
 const wall = document.getElementById("wall");
+wall.style.animationPlayState = "paused";
 
 const gameState = {
     isJumping: false,
-    index:0,
-    timeoutId:null,
-    start:false,
-    marks:0,
+    index: 0,
+    timeoutId: null,
+    start: false,
+    marks: 0,
 }
 
-function reset(){
+function reset() {
     gameState.index = 0;
     gameState.isJumping = false;
     gameState.timeoutId = null;
     gameState.start = false;
     gameState.marks = 0;
     wall.style.removeProperty("animation-play-state");
-    obstaclesCache.forEach(obstacle=>{
+    obstaclesCache.forEach(obstacle => {
         obstacle.active = false;
         obstacle.obj.style.removeProperty("animation-play-state");
         obstacle.obj.classList.remove("obstacles-img");
-            obstacle.obj.classList.add("inactive");
-            
+        obstacle.obj.classList.add("inactive");
+
     });
-    
+
 
 }
 
 const obstacles = [
-    "assets/obstacles/box.webp",
-    "assets/obstacles/rock.webp",
-    "assets/obstacles/trunk.webp",
-    "assets/obstacles/small_rock.webp",
-    "assets/obstacles/barrel.webp"
-]
+    `${import.meta.env.BASE_URL}assets/obstacles/box.webp`,
+    `${import.meta.env.BASE_URL}assets/obstacles/rock.webp`,
+    `${import.meta.env.BASE_URL}assets/obstacles/trunk.webp`,
+    `${import.meta.env.BASE_URL}assets/obstacles/small_rock.webp`,
+    `${import.meta.env.BASE_URL}assets/obstacles/barrel.webp`
+];
 
 runner.addEventListener("animationend", (event) => {
     if (event.animationName === "jump") {
@@ -78,16 +81,21 @@ runner.addEventListener("animationend", (event) => {
         gameState.isJumping = false;
     }
 });
-
+function jump() {
+    if( !gameState.isJumping)
+    {gameState.isJumping = true;
+    runner.classList.add("jump")
+    runnerImg.classList.remove("run")}
+}
 document.addEventListener("keydown", (event) => {
-    if (event.key == "w" && !gameState.isJumping) {
+    if (event.key == "w" ) {
         //jump
-        gameState.isJumping = true;
-        runner.classList.add("jump")
-        runnerImg.classList.remove("run")
-        console.log("w pressed")
+        jump()
     }
 })
+background.addEventListener("pointerdown", () => {
+        jump();
+    });
 const obstaclesCache = [];
 for (let i = 0; i < 6; i++) {
     const obstacle = document.createElement("img");
@@ -114,7 +122,7 @@ function addObject() {
             const cachedObject = obstaclesCache.find((value) => {
                 return value.active === false;
             });
-            if(!cachedObject){
+            if (!cachedObject) {
                 console.warn("Obstacle pool exhausted!");
             }
 
@@ -138,7 +146,7 @@ const overlay = document.getElementById("overlay");
 
 overlay.addEventListener("click", () => {
     reset();
-    
+
     gameState.start = true;
     wall.classList.add("scroll-ground")
     runnerImg.style.animationPlayState = "run";
@@ -147,7 +155,7 @@ overlay.addEventListener("click", () => {
     overlay.classList.add("hidden")
     console.log(overlay.classList)
     runner.classList.remove("jump");
-runner.style.animationPlayState = "running";
+    runner.style.animationPlayState = "running";
     animate();
 })
 
@@ -159,7 +167,7 @@ function animate() {
     if (gameState.start) {
         requestAnimationFrame(animate);
         checkCollisions();
-        
+
     }
 
 }
