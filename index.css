@@ -55,7 +55,7 @@
     left: 45%;
     overflow: hidden;
     bottom: 10%;
-    outline: 2px solid red;
+    /* outline: 2px solid red; */
   }
 
   #runner-hitbox {
@@ -64,7 +64,7 @@
     height: 75%;
     bottom: 25%;
     left: 15%;
-    outline: 2px solid lime;
+    /* outline: 2px solid lime; */
     pointer-events: none;
 }
   .runner-img{
@@ -90,7 +90,7 @@
     bottom: 40%;
     height: 30%;
     animation: moveLeft 4s linear ;
-    outline: 2px solid red;
+    /* outline: 2px solid red; */
     /* transform: translateX(-55%); */
   }
   

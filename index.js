@@ -4,7 +4,8 @@ function checkCollisions() {
         activeObstacles.forEach(obj => {
             const runnerBox = runnerHitbox.getBoundingClientRect();
             const boundingbox = obj.obj.getBoundingClientRect();
-            if ((runnerBox.right >= boundingbox.left && runnerBox.left <= boundingbox.right) && runnerBox.bottom >=boundingbox.top) {
+            const padding = runnerBox.width * 0.4;
+            if ((runnerBox.right - padding >= boundingbox.left && runnerBox.left + padding <= boundingbox.right) && runnerBox.bottom >=boundingbox.top) {
                 gameState.start = false;
                 runnerImg.classList.remove("run");
                 overlay.classList.remove("hidden")
@@ -13,6 +14,8 @@ function checkCollisions() {
                 activeObstacles.forEach(obs => {
                     obs.obj.style.animationPlayState = 'paused';
                 })
+                overlay.innerText = "Game Over! Click to Try Again."
+                
 
             }
         })
@@ -28,6 +31,23 @@ const gameState = {
     index:0,
     timeoutId:null,
     start:false,
+    marks:0,
+}
+
+function reset(){
+    gameState.index = 0;
+    gameState.isJumping = false;
+    gameState.timeoutId = null;
+    gameState.start = false;
+    gameState.marks = 0;
+
+    obstaclesCache.forEach(obstacle=>{
+        obstacle.active = false;
+        obstacle.obj.classList.remove("obstacles-img");
+            obstacle.obj.classList.add("inactive");
+    });
+    
+
 }
 
 const obstacles = [
@@ -101,10 +121,15 @@ function addObject() {
 const overlay = document.getElementById("overlay");
 
 overlay.addEventListener("click", () => {
+    reset();
     gameState.start = true;
+    runnerImg.style.animationPlayState = "run";
     runnerImg.classList.add("run");
     addObject();
     overlay.classList.add("hidden")
+    console.log(overlay.classList)
+    runner.classList.remove("jump");
+runner.style.animationPlayState = "running";
     animate();
 })
 
@@ -114,8 +139,9 @@ overlay.addEventListener("click", () => {
 
 function animate() {
     if (gameState.start) {
-        checkCollisions();
         requestAnimationFrame(animate);
+        checkCollisions();
+        
     }
 
 }
