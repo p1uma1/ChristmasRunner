@@ -10,11 +10,11 @@
     width: 100%;
     color: aliceblue;
     font-family: 'Courier New', Courier, monospace;
-    font-size: xx-large;
+    font-size: clamp(16px, 4vw, 32px);
     font-weight: 600;
     position: absolute;
     z-index: 100;
-    
+    text-align: center;
     display: flex;
     justify-content: center;
     align-items: center;
