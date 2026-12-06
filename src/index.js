@@ -1,6 +1,7 @@
 // Initialize environment
 const background = document.querySelector(".background");
-
+const score = document.getElementById("score-placeholder");
+score.textContent = 0;
 const overlay = document.getElementById("overlay");
 
 const obstacles = [
@@ -37,7 +38,7 @@ const preloadedImages = await preloadAssets();
 
 
 async function init() {
-
+    score.textContent = gameState.marks;
     // Initialize obstacle pool
     initObstaclePool();
 
@@ -51,7 +52,7 @@ async function init() {
     });
 
     document.addEventListener("keydown", (event) => {
-        if (event.key == "w") {
+        if (event.key == "w" || event.code == "Space") {
             //jump
             jump()
         }
@@ -209,6 +210,8 @@ function animate() {
             stopGame();
             return;
         }
+        gameState.marks+=0.01
+        score.textContent=gameState.marks.toFixed(0);
         requestAnimationFrame(animate);
     }
 
